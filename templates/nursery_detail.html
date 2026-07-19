@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">Nursery Details — FloraNest Care</title>
+  <meta name="description" id="pageDesc" content="View nursery details, gallery, plants and business hours.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body style="background:var(--gray-50);" data-nursery-id="{{ nursery_id }}">
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="container">
+    <a href="/" class="nav-brand">🌱 FloraNest<span style="color:var(--orange-500)"> Care</span></a>
+    <div class="nav-buttons">
+      <a href="/nurseries" class="btn btn-secondary btn-sm"><i class="fas fa-store"></i> All Nurseries</a>
+      <a href="/plants" class="btn btn-secondary btn-sm"><i class="fas fa-seedling"></i> Plants</a>
+      {% if "user_id" in session %}
+      <a href="/dashboard" class="btn btn-secondary btn-sm"><i class="fas fa-user"></i> Dashboard</a>
+      <button class="btn btn-danger btn-sm" data-action="logout"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+      {% else %}
+      <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+      <a href="/register" class="btn btn-cta btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- Loading state -->
+<div id="pageLoader" style="text-align:center;padding:80px 20px;">
+  <div class="spinner" style="margin:0 auto 16px;"></div>
+  <p style="color:var(--gray-500);">Loading nursery…</p>
+</div>
+
+<!-- Hero -->
+<div id="heroSection" class="detail-hero" style="display:none;">
+  <img id="heroCoverImg" class="detail-hero-cover" src="" alt="Nursery cover" style="display:none;">
+  <div class="detail-hero-overlay"></div>
+  <div class="detail-hero-content">
+    <div id="heroLogoWrap"></div>
+    <div class="detail-hero-info">
+      <h1 class="detail-hero-title" id="heroName">—</h1>
+      <div class="detail-hero-sub" id="heroSub"></div>
+    </div>
+    <div class="detail-hero-actions">
+      <a id="heroViewPlants" href="#plants-section" class="btn btn-white btn-sm"><i class="fas fa-seedling"></i> View Plants</a>
+      <a id="heroGetDir" href="#contact-section" class="btn btn-outline-cta btn-sm" style="border-color:rgba(255,255,255,.7);color:var(--white)"><i class="fas fa-map-marker-alt"></i> Directions</a>
+    </div>
+  </div>
+</div>
+
+<!-- Breadcrumb -->
+<div id="breadcrumbWrap" style="display:none;background:var(--white);border-bottom:1px solid var(--gray-200);">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">›</span>
+      <a href="/nurseries">Nurseries</a><span class="sep">›</span>
+      <span id="bcName" style="color:var(--gray-700);font-weight:600;"></span>
+    </nav>
+  </div>
+</div>
+
+<!-- Main body -->
+<div id="mainBody" class="detail-body" style="display:none;">
+
+  <!-- LEFT — Main content -->
+  <div class="detail-main">
+
+    <!-- About -->
+    <section style="background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);">
+      <h2 style="font-size:1.15rem;margin-bottom:12px;display:flex;align-items:center;gap:8px;"><i class="fas fa-info-circle" style="color:var(--green-600)"></i> About This Nursery</h2>
+      <p id="aboutDesc" style="color:var(--gray-600);line-height:1.75;margin:0;"></p>
+      <div id="specialtiesRow" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;"></div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="gallery-section" id="gallerySection" style="display:none;background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);">
+      <div class="gallery-section-title"><i class="fas fa-images" style="color:var(--green-600)"></i> Photo Gallery</div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+    <!-- Plants at this nursery -->
+    <section id="plants-section" style="background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h2 style="font-size:1.15rem;margin:0;display:flex;align-items:center;gap:8px;"><i class="fas fa-seedling" style="color:var(--green-600)"></i> Plants Available (<span id="plantCountLabel">0</span>)</h2>
+        <input type="search" id="plantSearch" placeholder="Filter plants…" style="padding:7px 14px;border:1.5px solid var(--gray-300);border-radius:var(--r-pill);font-size:.85rem;width:200px;outline:none;">
+      </div>
+      <div id="plantsGrid" class="grid grid-auto" style="gap:20px;">
+        <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading plants…</p></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- RIGHT — Sidebar -->
+  <div class="detail-sidebar">
+
+    <!-- Contact card -->
+    <div class="info-card" id="contact-section">
+      <div class="info-card-title">Contact & Location</div>
+      <div id="infoRows"></div>
+    </div>
+
+    <!-- Business hours card -->
+    <div class="info-card" id="hoursCard" style="display:none;">
+      <div class="info-card-title">Business Hours</div>
+      <div id="openStatusBadge"></div>
+      <div id="hoursGrid" class="biz-hours-grid"></div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="info-card">
+      <div class="info-card-title">Quick Actions</div>
+      <a id="qaBrowsePlants" href="#plants-section" class="btn btn-primary btn-block" style="width:100%;margin-bottom:10px;"><i class="fas fa-seedling"></i> Browse Plants</a>
+      <button class="btn btn-secondary btn-block" style="width:100%;" id="qaShare"><i class="fas fa-share-alt"></i> Share Nursery</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="gallery-lightbox" id="galleryLightbox" role="dialog" aria-label="Image viewer">
+  <button class="gallery-lightbox-close" id="lightboxClose" aria-label="Close"><i class="fas fa-times"></i></button>
+  <button class="gallery-lightbox-nav prev" id="lightboxPrev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+  <img id="lightboxImg" src="" alt="Gallery image">
+  <button class="gallery-lightbox-nav next" id="lightboxNext" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+<script src="/static/js/core.js"></script>
+<!-- No inline script. Read nursery_id from body dataset instead. -->
+<script src="/static/js/nursery_detail.js"></script>
+</body>
+</html>

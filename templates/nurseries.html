@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Nurseries — FloraNest Care</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <a href="/" class="nav-brand">🌱 FloraNest<span style="color:var(--orange-500)"> Care</span></a>
+            <div class="nav-search">
+                <input type="search" id="searchInput" placeholder="Search nurseries by name, location…" aria-label="Search nurseries">
+                <button class="nav-search-btn" id="searchBtn" aria-label="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <div class="nav-buttons">
+                <a href="/plants" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-seedling"></i> Plants
+                </a>
+                {% if "user_id" in session %}
+                <a href="/dashboard" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-user"></i> Dashboard
+                </a>
+                <button class="btn btn-danger btn-sm" data-action="logout">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+                {% else %}
+                <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+                <a href="/register" class="btn btn-cta btn-sm">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero" style="padding:40px 0">
+        <div class="container">
+            <h1 style="font-size:1.75rem">🏪 Discover Local Nurseries</h1>
+            <p>Find trusted plant nurseries with quality plants and professional service</p>
+        </div>
+    </div>
+
+    <!-- Filters bar -->
+    <div style="background:var(--white);border-bottom:1px solid var(--gray-200);padding:12px 0">
+        <div class="container" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select id="locationFilter" style="width:auto;margin:0;padding:8px 12px;border:1.5px solid var(--gray-300);border-radius:var(--r-md);font-size:.875rem" aria-label="Location">
+                <option value="">All Locations</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Bangalore">Bangalore</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Delhi">Delhi</option>
+            </select>
+            <select id="specialtyFilter" style="width:auto;margin:0;padding:8px 12px;border:1.5px solid var(--gray-300);border-radius:var(--r-md);font-size:.875rem" aria-label="Specialty">
+                <option value="">All Specialties</option>
+                <option value="Indoor">Indoor Plants</option>
+                <option value="Outdoor">Outdoor Plants</option>
+                <option value="Medicinal">Medicinal</option>
+                <option value="Flowering">Flowering</option>
+                <option value="Succulent">Succulents</option>
+            </select>
+            <select id="serviceFilter" style="width:auto;margin:0;padding:8px 12px;border:1.5px solid var(--gray-300);border-radius:var(--r-md);font-size:.875rem" aria-label="Service">
+                <option value="">All Services</option>
+                <option value="Delivery">Home Delivery</option>
+                <option value="Care">Plant Care</option>
+            </select>
+            <select id="sizeFilter" style="width:auto;margin:0;padding:8px 12px;border:1.5px solid var(--gray-300);border-radius:var(--r-md);font-size:.875rem" aria-label="Size">
+                <option value="">All Sizes</option>
+                <option value="Small">Small</option>
+                <option value="Medium">Medium</option>
+                <option value="Large">Large</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" id="clearFiltersBtn">Clear</button>
+        </div>
+    </div>
+
+    <div class="container" style="padding-top:24px">
+        <!-- Results header -->
+        <div class="results-header">
+            <div class="results-count" id="resultsCount">Loading nurseries…</div>
+            <div class="view-toggle">
+                <button class="view-btn active" data-action="set-view" data-view="grid" aria-label="Grid view">⊞</button>
+                <button class="view-btn" data-action="set-view" data-view="list" aria-label="List view">☰</button>
+            </div>
+        </div>
+
+        <!-- Nurseries grid -->
+        <div id="nurseriesContainer" class="nurseries-grid">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p class="loading-message">Loading nurseries…</p>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <script src="/static/js/core.js"></script>
+    <script src="/static/js/nurseries.js"></script>
+</body>
+</html>

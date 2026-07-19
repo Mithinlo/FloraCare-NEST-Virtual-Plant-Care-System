@@ -1,0 +1,141 @@
+version: '3.8'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FloraNest Care — Docker Compose (Production)
+#
+# Fixes applied:
+#   - MongoDB port NOT exposed to host (internal network only)
+#   - MongoDB authentication enabled
+#   - Health checks on all services
+#   - Resource limits on all services
+#   - Static files mounted into nginx
+#   - SECRET_KEY has no insecure default fallback
+#   - Separate .env file for secrets (never hardcoded)
+#   - Named volumes with explicit driver
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Flask application ──────────────────────────────────────────────────────
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: floranest-care:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=False
+      # Override MongoDB URI to use the internal service name
+      - MONGODB_URI=mongodb://appuser:${MONGO_APP_PASSWORD}@mongo:27017/plant_care_db?authSource=plant_care_db
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/app/uploads
+    networks:
+      - internal
+    expose:
+      - "5000"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── MongoDB ────────────────────────────────────────────────────────────────
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    # Port intentionally NOT exposed to host — internal network only
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+      - MONGO_INITDB_DATABASE=plant_care_db
+    volumes:
+      - mongo_data:/data/db
+      - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/01-init.js:ro
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+        reservations:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Nginx reverse proxy ────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx-ssl.conf:/etc/nginx/conf.d/ssl.conf:ro
+      - ./static:/var/www/static:ro
+      - uploads_data:/var/www/uploads:ro
+      - ssl_certs:/etc/nginx/ssl:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 64M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ── Volumes ────────────────────────────────────────────────────────────────
+volumes:
+  mongo_data:
+    driver: local
+  uploads_data:
+    driver: local
+  ssl_certs:
+    driver: local
+
+# ── Networks ───────────────────────────────────────────────────────────────
+networks:
+  internal:
+    driver: bridge
+    internal: false   # set true if you add a separate public-facing network

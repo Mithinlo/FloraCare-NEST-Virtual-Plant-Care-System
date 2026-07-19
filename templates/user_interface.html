@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Interface — FloraNest Care</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .user-header {
+            background: linear-gradient(135deg, #2c5530, #4a7c59);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .role-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            text-transform: capitalize;
+        }
+        
+        .user-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .user-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            color: #2c5530;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .action-button {
+            background: #4a7c59;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .action-button:hover {
+            background: #2c5530;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .access-message {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .role-specific-info {
+            background: #e8f5e8;
+            border-left: 4px solid #4a7c59;
+            padding: 15px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="user-header">
+            <div class="user-info">
+                <div>
+                    <h1>Welcome, {{ user.name }}!</h1>
+                    <p>FloraNest Care - User Interface</p>
+                </div>
+                <div>
+                    <span class="role-badge">{{ user.role }}</span>
+                    <a href="#" data-action="logout" class="logout-btn">Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="access-message">
+            <h3>🌱 User Access Interface</h3>
+            <p>Welcome to your simplified user interface. Dashboard access is restricted to administrators only.</p>
+        </div>
+
+        <div class="user-sections">
+            <!-- Profile Section -->
+            <div class="user-section">
+                <h3 class="section-title">👤 Your Profile</h3>
+                <div class="role-specific-info">
+                    <strong>Name:</strong> {{ user.name }}<br>
+                    <strong>Email:</strong> {{ user.email }}<br>
+                    <strong>Role:</strong> {{ user.role|title }}<br>
+                    <strong>Phone:</strong> {{ user.phone or 'Not provided' }}
+                </div>
+                
+                {% if user.role == 'owner' %}
+                <div class="role-specific-info">
+                    <h4>🏪 Nursery Owner</h4>
+                    <p><strong>Business:</strong> {{ user.business_name or 'Not specified' }}</p>
+                    <p><strong>Experience:</strong> {{ user.experience or 'Not specified' }}</p>
+                    <p><strong>Specialization:</strong> {{ user.specialization or 'General' }}</p>
+                </div>
+                {% elif user.role == 'caretaker' %}
+                <div class="role-specific-info">
+                    <h4>🌿 Plant Caretaker</h4>
+                    <p><strong>Experience:</strong> {{ user.experience or 'Not specified' }}</p>
+                    <p><strong>Certifications:</strong> {{ user.certifications or 'None listed' }}</p>
+                    <p><strong>Availability:</strong> {{ user.availability or 'Not specified' }}</p>
+                </div>
+                {% elif user.role == 'customer' %}
+                <div class="role-specific-info">
+                    <h4>🛒 Plant Enthusiast</h4>
+                    <p><strong>Profile:</strong> {{ user.business_type|replace('_', ' ')|title or 'Plant Customer' }}</p>
+                    <p><strong>Independence Level:</strong> {{ user.independence_level|replace('_', ' ')|title or 'Standard' }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions Section -->
+            <div class="user-section">
+                <h3 class="section-title">⚡ Available Actions</h3>
+                
+                {% if user.role == 'owner' %}
+                <p>As a nursery owner, you can:</p>
+                <ul>
+                    <li>Manage your nursery information</li>
+                    <li>Add and update plant inventory</li>
+                    <li>Process customer orders</li>
+                    <li>Coordinate with assigned caretakers</li>
+                    <li>Track business analytics</li>
+                </ul>
+                <a href="/api/nurseries" class="action-button">View Nurseries</a>
+                <a href="/api/plants" class="action-button">Manage Plants</a>
+                
+                {% elif user.role == 'caretaker' %}
+                <p>As a plant caretaker, you can:</p>
+                <ul>
+                    <li>View your nursery assignments</li>
+                    <li>Monitor plant health status</li>
+                    <li>Provide care recommendations</li>
+                    <li>Upload care progress photos</li>
+                    <li>Communicate with nursery owners</li>
+                </ul>
+                <a href="/api/assignments" class="action-button">View Assignments</a>
+                <a href="/api/updates" class="action-button">Care Updates</a>
+                
+                {% elif user.role == 'customer' %}
+                <p>As a plant customer, you can:</p>
+                <ul>
+                    <li>Browse available nurseries</li>
+                    <li>View plant catalogs with images</li>
+                    <li>Place orders for plants</li>
+                    <li>Make secure payments</li>
+                    <li>Track order status</li>
+                </ul>
+                <a href="/api/nurseries" class="action-button">Browse Nurseries</a>
+                <a href="/api/plants" class="action-button">View Plants</a>
+                
+                {% else %}
+                <p>Welcome to the FloraNest Care platform!</p>
+                <ul>
+                    <li>Explore plant nurseries</li>
+                    <li>Learn about plant care</li>
+                    <li>Connect with plant experts</li>
+                </ul>
+                <a href="/api/nurseries" class="action-button">Explore Platform</a>
+                {% endif %}
+            </div>
+
+            <!-- System Information -->
+            <div class="user-section">
+                <h3 class="section-title">ℹ️ System Information</h3>
+                <div class="role-specific-info">
+                    <h4>🔒 Access Level</h4>
+                    <p><strong>Dashboard Access:</strong> Admin Only</p>
+                    <p><strong>Your Access:</strong> User Interface</p>
+                    <p><strong>API Access:</strong> Role-based endpoints</p>
+                </div>
+                
+                <div class="role-specific-info">
+                    <h4>🌐 Platform Features</h4>
+                    <ul>
+                        <li>✅ Plant browsing and ordering</li>
+                        <li>✅ Secure payment processing</li>
+                        <li>✅ Professional caretaker services</li>
+                        <li>✅ Real-time notifications</li>
+                        <li>✅ Mobile-responsive design</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Notifications Section -->
+            <div class="user-section">
+                <h3 class="section-title">🔔 Recent Notifications</h3>
+                <div id="notifications-container">
+                    <p>Loading notifications...</p>
+                </div>
+                <a href="#" id="refreshNotificationsBtn" class="action-button">Refresh Notifications</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/core.js"></script>
+    <script src="/static/js/user-interface.js"></script>
+</body>
+</html>

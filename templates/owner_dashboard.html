@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard — FloraNest Care</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .admin-header {
+        background: linear-gradient(135deg, #2c5530, #4a7c59);
+        color: white;
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        position: relative;
+    }
+    
+    .admin-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        text-align: center;
+        border: 1px solid #e2e8f0;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    .stat-number {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: #2c5530;
+        line-height: 1;
+    }
+    
+    .stat-label {
+        color: #64748b;
+        margin-top: 10px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .admin-sections {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 35px;
+    }
+    
+    .admin-section {
+        background: white;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .admin-section:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    .section-title {
+        color: #2c5530;
+        margin-top: 0;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f1f5f9;
+        font-size: 1.15rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .admin-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+    
+    .admin-btn {
+        background: #2c5530;
+        color: white;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13.5px;
+        font-weight: 600;
+        transition: background 0.2s, transform 0.1s;
+    }
+    
+    .admin-btn:hover {
+        background: #1e3a21;
+    }
+    
+    .admin-btn:active {
+        transform: scale(0.98);
+    }
+    
+    .admin-btn.secondary {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+    }
+    
+    .admin-btn.secondary:hover {
+        background: #e2e8f0;
+    }
+    
+    .admin-btn.danger {
+        background: #dc3545;
+    }
+    
+    .admin-btn.danger:hover {
+        background: #c82333;
+    }
+    
+    .logout-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #dc3545;
+        color: white;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(220,53,69,0.25);
+        transition: background 0.2s;
+    }
+    .logout-btn:hover {
+        background: #c82333;
+    }
+
+    .profile-summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(255, 255, 255, 0.15);
+        padding: 6px 14px;
+        border-radius: 20px;
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        font-size: 0.88rem;
+    }
+    .profile-avatar {
+        width: 24px;
+        height: 24px;
+        background: #white;
+        color: #2c5530;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        background: white;
+    }
+
+    .dashboard-detail-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        border: 1px solid #e2e8f0;
+        padding: 28px;
+        margin-top: 30px;
+    }
+  </style>
+</head>
+<body style="background:#f8fafc; font-family:'Inter', sans-serif; margin:0; padding:0; color:#1e293b;">
+
+  <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 30px 20px 60px; position: relative;">
+      
+      <!-- Top Header Banner -->
+      <div class="admin-header">
+          <div class="profile-summary">
+              <div class="profile-avatar" id="avatarLetter">O</div>
+              <span id="userNameSpan" style="font-weight:600;">Nursery Owner</span>
+              <span id="userEmailSpan" style="opacity:0.8; font-size:0.8rem; display:none;">owner@nursery.com</span>
+          </div>
+          <a href="#" data-action="logout" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Sign Out</a>
+          <h1>🌱 Nursery Owner Dashboard</h1>
+          <p>Manage your nurseries, plants, incoming orders, and caretakers</p>
+      </div>
+      
+      <!-- Stats Grid -->
+      <div class="admin-stats" id="adminStats">
+          <div class="stat-card">
+              <div class="stat-number" id="statsNurseries">0</div>
+              <div class="stat-label">Nurseries</div>
+          </div>
+          <div class="stat-card">
+              <div class="stat-number" id="statsPlants">0</div>
+              <div class="stat-label">Total Plants</div>
+          </div>
+          <div class="stat-card">
+              <div class="stat-number" id="statsOrders">0</div>
+              <div class="stat-label">Total Orders</div>
+          </div>
+          <div class="stat-card">
+              <div class="stat-number" id="statsRevenue">₹0.00</div>
+              <div class="stat-label">Total Revenue</div>
+          </div>
+      </div>
+      
+      <!-- Sections Grid -->
+      <div class="admin-sections">
+          <!-- Nursery Management -->
+          <div class="admin-section">
+              <div>
+                  <h3 class="section-title"><i class="fas fa-store"></i> Nursery Management</h3>
+                  <p style="color:#64748b; font-size:0.9rem; margin:0; line-height:1.4;">Manage your nursery locations, operation hours, facilities, and logos.</p>
+              </div>
+              <div class="admin-actions">
+                  <button class="admin-btn" data-action="sidebar-item" data-section="nurseries"><i class="fas fa-list"></i> Nurseries</button>
+                  <button class="admin-btn secondary" data-action="js-toggle-nursery-form"><i class="fas fa-plus"></i> Add Nursery</button>
+              </div>
+          </div>
+          
+          <!-- Plant Catalog -->
+          <div class="admin-section">
+              <div>
+                  <h3 class="section-title"><i class="fas fa-leaf"></i> Plant Catalog</h3>
+                  <p style="color:#64748b; font-size:0.9rem; margin:0; line-height:1.4;">Add new plants, modify descriptions, set prices, and update stock counts.</p>
+              </div>
+              <div class="admin-actions">
+                  <button class="admin-btn" data-action="sidebar-item" data-section="plants"><i class="fas fa-seedling"></i> Manage Plants</button>
+                  <button class="admin-btn secondary" data-action="js-toggle-plant-form"><i class="fas fa-plus"></i> Add Plant</button>
+              </div>
+          </div>
+          
+          <!-- Customer Orders -->
+          <div class="admin-section">
+              <div>
+                  <h3 class="section-title"><i class="fas fa-shopping-cart"></i> Order Management</h3>
+                  <p style="color:#64748b; font-size:0.9rem; margin:0; line-height:1.4;">Track requests placed by customers, approve payments, and update order statuses.</p>
+              </div>
+              <div class="admin-actions">
+                  <button class="admin-btn" data-action="sidebar-item" data-section="requests"><i class="fas fa-receipt"></i> View Orders</button>
+                  <button class="admin-btn secondary" data-action="sidebar-item" data-section="customers"><i class="fas fa-user-friends"></i> Customers</button>
+              </div>
+          </div>
+          
+          <!-- Caretakers -->
+          <div class="admin-section">
+              <div>
+                  <h3 class="section-title"><i class="fas fa-users"></i> Caretaker Management</h3>
+                  <p style="color:#64748b; font-size:0.9rem; margin:0; line-height:1.4;">Post caretaker jobs, hire candidates, delegate daily tasks, and review updates.</p>
+              </div>
+              <div class="admin-actions">
+                  <button class="admin-btn" data-action="sidebar-item" data-section="caretakers"><i class="fas fa-user-cog"></i> Hired & Tasks</button>
+                  <button class="admin-btn secondary" data-action="sidebar-item" data-section="updates"><i class="fas fa-camera"></i> Daily Updates</button>
+              </div>
+          </div>
+          
+          <!-- Wallet Balance -->
+          <div class="admin-section">
+              <div>
+                  <h3 class="section-title"><i class="fas fa-wallet"></i> Earnings & Wallet</h3>
+                  <p style="color:#64748b; font-size:0.9rem; margin:0; line-height:1.4;">View wallet transactions, payments received, and check your current balance.</p>
+              </div>
+              <div class="admin-actions">
+                  <button class="admin-btn" data-action="sidebar-item" data-section="wallet"><i class="fas fa-history"></i> Payment History</button>
+              </div>
+          </div>
+          
+          <!-- Settings -->
+          <div class="admin-section">
+              <div>
+                  <h3 class="section-title"><i class="fas fa-cog"></i> Profile & Settings</h3>
+                  <p style="color:#64748b; font-size:0.9rem; margin:0; line-height:1.4;">Configure Default UPI Payout IDs, Phone numbers, QR Codes, and update passwords.</p>
+              </div>
+              <div class="admin-actions">
+                  <button class="admin-btn" data-action="sidebar-item" data-section="settings"><i class="fas fa-user-edit"></i> Edit Profile</button>
+              </div>
+          </div>
+      </div>
+      
+      <!-- Handoff Hidden sidebar elements for compatibility with core.js selector binding -->
+      <div style="display:none;">
+          <button class="sidebar-item" data-section="overview"></button>
+          <button class="sidebar-item" data-section="nurseries"></button>
+          <button class="sidebar-item" data-section="plants"></button>
+          <button class="sidebar-item" data-section="requests"></button>
+          <button class="sidebar-item" data-section="wallet"></button>
+          <button class="sidebar-item" data-section="caretakers"></button>
+          <button class="sidebar-item" data-section="updates"></button>
+          <button class="sidebar-item" data-section="customers"></button>
+          <button class="sidebar-item" data-section="settings"></button>
+      </div>
+
+      <!-- ── Dynamic Content Render Card ────────────────────────── -->
+      <div class="dashboard-detail-card" id="detailCardContainer" style="display:none;">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:15px;">
+              <button class="admin-btn secondary btn-sm" id="closeDetailCardBtn"><i class="fas fa-chevron-up"></i> Collapse Details</button>
+          </div>
+
+          <!-- ── Nurseries Section ── -->
+          <div id="nurseries-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-store" style="font-size:.9rem"></i> My Nurseries</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Manage your nursery locations and facilities</p>
+              </div>
+              <button class="btn btn-primary btn-sm js-toggle-nursery-form">
+                <i class="fas fa-plus"></i> Add Nursery
+              </button>
+            </div>
+
+            <!-- Add Nursery Form -->
+            <form id="nurseryForm" class="form-section hidden" style="margin-bottom:24px; margin-top:20px;">
+              <div class="form-section-title"><i class="fas fa-plus-circle"></i> Add New Nursery</div>
+
+              <div class="form-section-title" style="font-size:.8rem;color:var(--gray-500);border:none;padding:0;margin-bottom:12px">Basic Information</div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Nursery Name *</label><input type="text" id="nurseryName" placeholder="Green Thumb Nursery" required></div>
+                <div class="form-group"><label class="form-label">Contact Email</label><input type="email" id="nurseryEmail" placeholder="contact@nursery.com"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Phone Number *</label><input type="tel" id="nurseryPhone" placeholder="+91 98765 43210" required></div>
+                <div class="form-group"><label class="form-label">Website</label><input type="url" id="website" placeholder="https://yournursery.com"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Business License</label><input type="text" id="licenseNumber" placeholder="License number (optional)"></div>
+
+              <div class="form-section-title" style="font-size:.8rem;color:var(--gray-500);border:none;padding:0;margin:16px 0 12px">Location Details</div>
+              <div class="form-group"><label class="form-label">Street Address *</label><textarea id="address" rows="2" placeholder="123 Garden Street, Area"></textarea></div>
+              <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                <div class="form-group"><label class="form-label">City *</label><input type="text" id="city" placeholder="Hyderabad" required></div>
+                <div class="form-group"><label class="form-label">State *</label><input type="text" id="state" placeholder="Telangana" required></div>
+                <div class="form-group"><label class="form-label">ZIP Code *</label><input type="text" id="zipCode" placeholder="500001"></div>
+              </div>
+
+              <div class="form-section-title" style="font-size:.8rem;color:var(--gray-500);border:none;padding:0;margin:16px 0 12px">Nursery Details</div>
+              <div class="form-group"><label class="form-label">Description *</label><textarea id="description" rows="3" placeholder="Describe your nursery and specialties..." required></textarea></div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Year Established</label><input type="number" id="establishedYear" placeholder="2010"></div>
+                <div class="form-group"><label class="form-label">Operating Hours</label><input type="text" id="operatingHours" placeholder="8AM – 6PM"></div>
+              </div>
+              <div class="form-group"><label class="form-label">Specialties</label><input type="text" id="specialties" placeholder="Roses, Indoor Plants, Organic..."></div>
+
+              <div class="form-section-title" style="font-size:.8rem;color:var(--gray-500);border:none;padding:0;margin:16px 0 12px">Facility Information</div>
+              <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                <div class="form-group"><label class="form-label">Total Area (sq ft)</label><input type="number" step="0.1" id="totalArea" placeholder="5000"></div>
+                <div class="form-group"><label class="form-label">Greenhouses</label><input type="number" id="greenhouseCount" placeholder="3"></div>
+                <div class="form-group"><label class="form-label">Outdoor Area (sq ft)</label><input type="number" step="0.1" id="outdoorArea" placeholder="2000"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Irrigation System</label>
+                  <select id="irrigationSystem">
+                    <option value="">Select system</option>
+                    <option value="drip">Drip Irrigation</option>
+                    <option value="sprinkler">Sprinkler System</option>
+                    <option value="manual">Manual Watering</option>
+                    <option value="automated">Automated System</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Climate Control</label>
+                  <select id="climateControl">
+                    <option value="">Select type</option>
+                    <option value="none">No Climate Control</option>
+                    <option value="basic">Basic Ventilation</option>
+                    <option value="advanced">Advanced HVAC</option>
+                    <option value="automated">Automated Climate Control</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;">
+                <div class="form-group">
+                  <label class="form-label">Nursery Cover Image *</label>
+                  <div class="image-upload-zone" id="nurseryImageZone" style="border: 2px dashed var(--gray-300); padding: 16px; border-radius: 8px; text-align: center; cursor: pointer; background: #fff; transition: all 0.2s;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 1.5rem; color: var(--gray-400); margin-bottom: 4px;"></i>
+                    <p style="margin: 0; font-size: 0.8rem; color: var(--gray-600);">Click or drag to upload Cover Image</p>
+                    <input type="file" id="nurseryImageInput" accept="image/*" style="display: none;">
+                    <input type="hidden" id="nurseryImageUrl">
+                    <div id="nurseryImagePreview" style="margin-top: 8px; display: none;">
+                      <img src="" alt="Cover Preview" style="max-height: 80px; border-radius: 4px;">
+                      <button type="button" class="btn btn-danger btn-sm" id="removeNurseryImageBtn" style="display: block; margin: 4px auto 0;">Remove</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nursery Logo *</label>
+                  <div class="image-upload-zone" id="nurseryLogoZone" style="border: 2px dashed var(--gray-300); padding: 16px; border-radius: 8px; text-align: center; cursor: pointer; background: #fff; transition: all 0.2s;">
+                    <i class="fas fa-portrait" style="font-size: 1.5rem; color: var(--gray-400); margin-bottom: 4px;"></i>
+                    <p style="margin: 0; font-size: 0.8rem; color: var(--gray-600);">Click or drag to upload Logo</p>
+                    <input type="file" id="nurseryLogoInput" accept="image/*" style="display: none;">
+                    <input type="hidden" id="nurseryLogoUrl">
+                    <div id="nurseryLogoPreview" style="margin-top: 8px; display: none;">
+                      <img src="" alt="Logo Preview" style="max-height: 80px; border-radius: 4px;">
+                      <button type="button" class="btn btn-danger btn-sm" id="removeNurseryLogoBtn" style="display: block; margin: 4px auto 0;">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top:16px;">
+                <label class="form-label">Nursery Gallery Images (up to 10 images)</label>
+                <div class="image-upload-zone" id="nurseryGalleryZone" style="border: 2px dashed var(--gray-300); padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; background: #fff; transition: all 0.2s;">
+                  <i class="fas fa-images" style="font-size: 1.8rem; color: var(--gray-400); margin-bottom: 6px;"></i>
+                  <p style="margin: 0; font-size: 0.8rem; color: var(--gray-600);">Click or drag to upload gallery images</p>
+                  <input type="file" id="nurseryGalleryInput" accept="image/*" multiple style="display: none;">
+                  <input type="hidden" id="nurseryGalleryUrls">
+                  <div id="nurseryGalleryPreviewContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 12px; display: none;"></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:20px">
+                <button class="btn btn-primary" id="saveNurseryBtn"><i class="fas fa-save"></i> Save Nursery</button>
+                <button class="btn btn-secondary js-toggle-nursery-form" type="button"><i class="fas fa-times"></i> Cancel</button>
+              </div>
+            </form>
+
+            <div id="nurseriesList" class="grid grid-auto" style="margin-top:20px;">
+              <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading nurseries...</p></div>
+            </div>
+          </div>
+
+          <!-- ── Plants Section ── -->
+          <div id="plants-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-leaf" style="font-size:.9rem"></i> Plant Management</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Add and manage plants across your nurseries</p>
+              </div>
+              <button class="btn btn-primary btn-sm js-toggle-plant-form">
+                <i class="fas fa-plus"></i> Add Plant
+              </button>
+            </div>
+
+            <div class="nursery-selector" style="margin-bottom:20px; margin-top:20px;">
+              <select id="selectedNursery" style="padding:10px; border-radius:6px; border:1px solid #cbd5e1; width:100%; max-width:300px;">
+                <option value="">Select Nursery to View Plants</option>
+              </select>
+            </div>
+
+            <!-- Add Plant Form -->
+            <form id="plantForm" class="form-section hidden" style="margin-bottom:24px">
+              <div class="form-section-title"><i class="fas fa-seedling"></i> Add New Plant</div>
+
+              <div class="form-group"><label class="form-label">Nursery *</label>
+                <select id="plantNursery" required style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;"><option value="">Select Nursery</option></select>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Plant Name *</label><input type="text" id="plantName" placeholder="Money Plant" required></div>
+                <div class="form-group"><label class="form-label">Scientific Name</label><input type="text" id="scientificName" placeholder="Epipremnum aureum"></div>
+              </div>
+              <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                <div class="form-group">
+                  <label class="form-label">Category *</label>
+                  <select id="category" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;" required>
+                    <option value="">Select category</option>
+                    <option value="Indoor Plants">Indoor Plants</option>
+                    <option value="Outdoor Plants">Outdoor Plants</option>
+                    <option value="Vegetables">Vegetables</option>
+                    <option value="Herbs">Herbs</option>
+                    <option value="Flowers">Flowers</option>
+                    <option value="Trees">Trees</option>
+                    <option value="Succulents">Succulents</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Price (₹) *</label><input type="number" step="0.01" id="plantPrice" placeholder="299" required></div>
+                <div class="form-group"><label class="form-label">Stock Qty *</label><input type="number" id="plantStock" placeholder="50" required></div>
+              </div>
+              <div class="form-group"><label class="form-label">Description</label><textarea id="plantDescription" rows="3" placeholder="Plant description..."></textarea></div>
+              <div class="form-group"><label class="form-label">Care Instructions</label><textarea id="careInstructions" rows="3" placeholder="How to care for this plant..."></textarea></div>
+              <div class="form-row" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+                <div class="form-group">
+                  <label class="form-label">Sunlight</label>
+                  <select id="sunlightReq" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                    <option value="">Select</option>
+                    <option value="Full Sun">Full Sun</option>
+                    <option value="Partial Sun">Partial Sun</option>
+                    <option value="Bright Indirect">Bright Indirect</option>
+                    <option value="Low Light">Low Light</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Watering</label>
+                  <select id="waterReq" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                    <option value="">Select</option>
+                    <option value="Daily">Daily</option>
+                    <option value="Every other day">Every other day</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Bi-weekly">Bi-weekly</option>
+                    <option value="Monthly">Monthly</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Soil Type</label><input type="text" id="soilType" placeholder="Well-draining potting mix"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Mature Size</label><input type="text" id="matureSize" placeholder="1–2 ft"></div>
+                <div class="form-group"><label class="form-label">Location in Nursery</label><input type="text" id="locationInNursery" placeholder="Greenhouse A, Row 3"></div>
+              </div>
+
+              <div class="form-section-title" style="font-size:.8rem;color:var(--gray-500);border:none;padding:0;margin:16px 0 12px">Plant Images (1 to 10 images) *</div>
+              <div class="form-group">
+                <div class="image-upload-zone" id="plantMultiImageZone" style="border: 2px dashed var(--gray-300); padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; background: #fff; transition: all 0.2s;">
+                  <i class="fas fa-images" style="font-size: 1.8rem; color: var(--gray-400); margin-bottom: 6px;"></i>
+                  <p style="margin: 0; font-size: 0.85rem; color: var(--gray-600);">Click or drag to upload plant images</p>
+                  <input type="file" id="plantMultiImageInput" accept="image/*" multiple style="display: none;">
+                  <input type="hidden" id="plantMultiImageUrls">
+                  <div id="plantMultiImagePreviewContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 12px; display: none;"></div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:20px">
+                <button class="btn btn-primary" id="addPlantBtn"><i class="fas fa-plus"></i> Add Plant</button>
+                <button class="btn btn-secondary js-toggle-plant-form" type="button"><i class="fas fa-times"></i> Cancel</button>
+              </div>
+            </form>
+
+            <div id="plantsList" class="grid grid-auto" style="margin-top:20px;">
+              <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading plants...</p></div>
+            </div>
+          </div>
+
+          <!-- ── Requests Section ── -->
+          <div id="requests-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-shopping-cart" style="font-size:.9rem"></i> Customer Orders</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Manage incoming plant requests from customers</p>
+              </div>
+            </div>
+            <div id="requestsList" style="margin-top:20px;">
+              <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading requests...</p></div>
+            </div>
+          </div>
+
+          <!-- ── Caretakers Section ── -->
+          <div id="caretakers-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-users" style="font-size:.9rem"></i> Caretaker Management</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Manage listings, review applications, hire caretakers, and delegate tasks</p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                <button class="btn btn-secondary btn-sm js-caretaker-tab active" data-ct-tab="jobs-list">Job Listings</button>
+                <button class="btn btn-secondary btn-sm js-caretaker-tab" data-ct-tab="applications-list">Applications</button>
+                <button class="btn btn-secondary btn-sm js-caretaker-tab" data-ct-tab="active-hired">Hired Caretakers</button>
+                <button class="btn btn-secondary btn-sm js-caretaker-tab" data-ct-tab="task-board">Task Assignment</button>
+              </div>
+            </div>
+
+            <!-- JOB LISTINGS SUB-TAB -->
+            <div id="ct-jobs-list-sub" class="ct-sub-tab" style="margin-top:20px;">
+              <div class="form-section" style="margin-bottom:24px;">
+                <div class="form-section-title"><i class="fas fa-plus-circle"></i> Create Job Posting</div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Nursery *</label><select id="jobNurserySelect" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;"><option value="">Select Nursery</option></select></div>
+                  <div class="form-group"><label class="form-label">Job Title *</label><input type="text" id="jobTitle" placeholder="e.g. Lead Garden Caretaker"></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Hourly Rate (₹) *</label><input type="number" step="0.01" id="jobHourlyRate" placeholder="e.g. 200"></div>
+                  <div class="form-group"><label class="form-label">Requirements</label><input type="text" id="jobRequirements" placeholder="e.g. Organic farming exp, Indoor plants care"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Job Description *</label><textarea id="jobDescription" rows="3" placeholder="Describe the daily duties and caretaker responsibilities..."></textarea></div>
+                <button class="btn btn-primary btn-sm" id="postJobBtn"><i class="fas fa-save"></i> Publish Posting</button>
+              </div>
+              
+              <h3 style="margin-top:28px; font-size:1.1rem; border-bottom:1px solid #e5e7eb; padding-bottom:8px;"><i class="fas fa-clipboard-list"></i> Active Postings</h3>
+              <div id="ownerJobsList" style="margin-top:16px;">
+                <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading postings...</p></div>
+              </div>
+            </div>
+
+            <!-- APPLICATIONS SUB-TAB -->
+            <div id="ct-applications-list-sub" class="ct-sub-tab hidden" style="margin-top:20px;">
+              <h3 style="margin:0 0 16px; font-size:1.1rem;"><i class="fas fa-inbox"></i> Incoming Applications</h3>
+              <div class="nursery-selector" style="margin-bottom:20px">
+                <select id="applicationJobSelect" style="padding:10px; border-radius:6px; border:1px solid #cbd5e1; width:100%; max-width:300px;">
+                  <option value="">Select Job Posting to View Candidates</option>
+                </select>
+              </div>
+              <div id="ownerApplicationsList">
+                <div class="empty-state"><span class="empty-icon">📂</span><h3>Select a Job Posting</h3><p class="empty-message">Select a posting above to view submitted applications.</p></div>
+              </div>
+            </div>
+
+            <!-- HIRED CARETAKERS SUB-TAB -->
+            <div id="ct-active-hired-sub" class="ct-sub-tab hidden" style="margin-top:20px;">
+              <h3 style="margin:0 0 16px; font-size:1.1rem;"><i class="fas fa-users"></i> Hired Caretakers</h3>
+              <div id="caretakersList">
+                <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading caretakers...</p></div>
+              </div>
+            </div>
+
+            <!-- TASK ASSIGNMENT SUB-TAB -->
+            <div id="ct-task-board-sub" class="ct-sub-tab hidden" style="margin-top:20px;">
+              <div class="form-section" style="margin-bottom:24px;">
+                <div class="form-section-title"><i class="fas fa-tasks"></i> Delegate Duty Task</div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Nursery *</label><select id="taskNurserySelect" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;"><option value="">Select Nursery</option></select></div>
+                  <div class="form-group"><label class="form-label">Assigned Caretaker *</label><select id="taskCaretakerSelect" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;"><option value="">Select Caretaker</option></select></div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group"><label class="form-label">Task Title *</label><input type="text" id="taskTitle" placeholder="e.g. Weed greenhouse B and water rows 3-5"></div>
+                  <div class="form-group"><label class="form-label">Due Date</label><input type="datetime-local" id="taskDueDate"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Instructions / Description *</label><textarea id="taskDescription" rows="3" placeholder="Provide complete step-by-step caretaker instructions..."></textarea></div>
+                <button class="btn btn-primary btn-sm" id="saveTaskBtn"><i class="fas fa-paper-plane"></i> Delegate Task</button>
+              </div>
+              
+              <h3 style="margin-top:28px; font-size:1.1rem; border-bottom:1px solid #e5e7eb; padding-bottom:8px;"><i class="fas fa-history"></i> Task Feeds & Monitoring</h3>
+              <div id="ownerTasksList" style="margin-top:16px;">
+                <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading tasks...</p></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Updates Section ── -->
+          <div id="updates-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-camera" style="font-size:.9rem"></i> Caretaker Updates</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">View daily updates and photos from your caretakers</p>
+              </div>
+            </div>
+            <div id="updatesList" style="margin-top:20px;">
+              <div class="loading-state"><div class="spinner"></div><p class="loading-message">Loading updates...</p></div>
+            </div>
+          </div>
+
+          <!-- ── Wallet Section ── -->
+          <div id="wallet-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-wallet" style="font-size:.9rem"></i> My Wallet &amp; Payouts</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Manage your nursery sales and payment history</p>
+              </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; margin-top:20px;">
+                <div style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e5e7eb; text-align:center;">
+                    <h3 style="margin: 0 0 8px; font-size: 0.9rem; color: var(--gray-500); text-transform:uppercase;">Available Balance</h3>
+                    <div id="walletAvailable" style="font-size: 2rem; font-weight: 700; color: #2c5530;">₹0.00</div>
+                </div>
+                <div style="background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #e5e7eb; text-align:center;">
+                    <h3 style="margin: 0 0 8px; font-size: 0.9rem; color: var(--gray-500); text-transform:uppercase;">Total Earnings</h3>
+                    <div id="walletEarnings" style="font-size: 2rem; font-weight: 700; color: #475569;">₹0.00</div>
+                </div>
+                <!-- Hidden Pending Withdrawals element to satisfy wallet.js without errors -->
+                <div id="walletPending" style="display:none;">₹0.00</div>
+            </div>
+            
+            <div class="section-header" style="margin-top: 32px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px;">
+                <h3 style="margin: 0; font-size: 1.1rem;"><i class="fas fa-history"></i> Payment Transactions History</h3>
+            </div>
+            <div id="walletTxList" style="margin-top: 16px;">
+              <div class="empty-state"><span class="empty-icon">📊</span><h3>No Transactions Yet</h3><p class="empty-message">Your earnings will appear here.</p></div>
+            </div>
+          </div>
+
+          <!-- ── Customers Section ── -->
+          <div id="customers-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-user-friends" style="font-size:.9rem"></i> My Customers</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Directory of customers who placed orders at your nurseries</p>
+              </div>
+            </div>
+            <div class="card" style="padding:20px 24px; margin-top:20px; border:1px solid #e2e8f0; border-radius:12px;">
+              <div style="overflow-x: auto;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+                  <thead>
+                    <tr style="border-bottom:2px solid var(--gray-200); color:var(--gray-500); font-weight:600;">
+                      <th style="padding:12px 8px;">Customer Name</th>
+                      <th style="padding:12px 8px;">Email Address</th>
+                      <th style="padding:12px 8px;">Contact Number</th>
+                      <th style="padding:12px 8px; text-align:right;">Lifetime Spend</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customersTableBody">
+                    <tr>
+                      <td colspan="4" style="text-align:center; color:var(--gray-500); padding:24px;">Loading customers list...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Settings Section ── -->
+          <div id="settings-section" class="hidden animate-on-scroll">
+            <div class="section-header">
+              <div>
+                <h2 class="section-title" style="border:none; margin:0; padding:0;"><i class="fas fa-cog" style="font-size:.9rem"></i> Profile Settings</h2>
+                <p class="section-subtitle" style="margin:4px 0 0; color:#64748b; font-size:0.88rem;">Configure your business profile, payout account, and password</p>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:24px; margin-top:20px;">
+              <!-- Profile Card -->
+              <div class="card" style="padding:24px; border:1px solid #e2e8f0; border-radius:12px;">
+                <h3 style="margin-top:0; font-size:1.1rem; border-bottom:1px solid #e5e7eb; padding-bottom:12px;"><i class="fas fa-user-edit"></i> Edit Business Profile</h3>
+                <form id="profileSettingsForm" style="display:flex; flex-direction:column; gap:16px; margin-top:16px;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" id="settingsName" required style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Contact Email (Immutable)</label>
+                    <input type="email" id="settingsEmail" disabled style="background:var(--gray-100); cursor:not-allowed; padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="settingsPhone" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Default UPI Payout ID</label>
+                    <input type="text" id="settingsUPI" placeholder="name@upi" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">PhonePe Number</label>
+                    <input type="tel" id="settingsPhonePe" placeholder="e.g. 9876543210" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Google Pay Number</label>
+                    <input type="tel" id="settingsGPay" placeholder="e.g. 9876543210" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Paytm Number</label>
+                    <input type="tel" id="settingsPaytm" placeholder="e.g. 9876543210" style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">UPI QR Code Payout Image</label>
+                    <div class="image-upload-zone" id="settingsQRZone" style="border: 2px dashed var(--gray-300); padding: 16px; border-radius: 8px; text-align: center; cursor: pointer; background: #fff; transition: all 0.2s;">
+                      <i class="fas fa-cloud-upload-alt" style="font-size: 1.5rem; color: var(--gray-400); margin-bottom: 4px;"></i>
+                      <p style="margin: 0; font-size: 0.8rem; color: var(--gray-600);">Drag & drop or click to upload QR code</p>
+                      <input type="file" id="settingsQRInput" accept="image/*" style="display: none;">
+                      <input type="hidden" id="settingsQRUrl">
+                      <div id="settingsQRPreview" style="margin-top: 8px; display: none;">
+                        <img src="" alt="QR Preview" style="max-height: 100px; border-radius: 4px;">
+                        <button type="button" class="btn btn-danger btn-sm" id="removeSettingsQRBtn" style="display: block; margin: 4px auto 0;">Remove</button>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary" style="align-self:flex-start;"><i class="fas fa-save"></i> Save Changes</button>
+                </form>
+              </div>
+              <!-- Security Password Card -->
+              <div class="card" style="padding:24px; border:1px solid #e2e8f0; border-radius:12px;">
+                <h3 style="margin-top:0; font-size:1.1rem; border-bottom:1px solid #e5e7eb; padding-bottom:12px;"><i class="fas fa-shield-alt"></i> Change Password</h3>
+                <form id="passwordSettingsForm" style="display:flex; flex-direction:column; gap:16px; margin-top:16px;">
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Current Password *</label>
+                    <input type="password" id="oldPassword" required style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">New Password *</label>
+                    <input type="password" id="newPassword" required style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <div class="form-group" style="margin:0;">
+                    <label class="form-label">Confirm New Password *</label>
+                    <input type="password" id="confirmPassword" required style="padding:8px; border-radius:4px; border:1px solid #ccc; width:100%;">
+                  </div>
+                  <button type="submit" class="btn btn-danger" style="align-self:flex-start;"><i class="fas fa-key"></i> Update Password</button>
+                </form>
+              </div>
+            </div>
+          </div>
+      </div>
+
+  </div>
+
+  <script src="/static/js/core.js"></script>
+  <script src="/static/js/owner/nurseries.js"></script>
+  <script src="/static/js/owner/inventory.js"></script>
+  <script src="/static/js/owner/requests.js"></script>
+  <script src="/static/js/owner/caretakers.js"></script>
+  <script src="/static/js/owner/wallet.js"></script>
+  <script src="/static/js/owner/helpers.js"></script>
+  <script src="/static/js/owner/core.js"></script>
+
+</body>
+</html>

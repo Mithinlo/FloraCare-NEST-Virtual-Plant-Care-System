@@ -1,0 +1,64 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Render.com deployment configuration
+# Docs: https://render.com/docs/blueprint-spec
+#
+# Deploy steps:
+#   1. Push this file to your repo root
+#   2. Connect repo in Render dashboard → "New Blueprint"
+#   3. Set secret env vars in Render dashboard (SECRET_KEY, MONGODB_URI, etc.)
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  - type: web
+    name: plant-care-taker
+    runtime: python
+    region: oregon          # change to your preferred region
+    plan: starter           # starter | standard | pro
+
+    buildCommand: pip install -r requirements.txt
+    startCommand: >
+      gunicorn app:app
+      --bind "0.0.0.0:$PORT"
+      --workers "${WEB_CONCURRENCY:-2}"
+      --worker-class gevent
+      --worker-connections 1000
+      --timeout 120
+      --keep-alive 5
+      --preload
+      --access-logfile -
+      --error-logfile -
+      --log-level info
+      --forwarded-allow-ips "*"
+
+    healthCheckPath: /health
+
+    envVars:
+      # ── Set these in the Render dashboard (mark as Secret) ──────────────
+      - key: SECRET_KEY
+        sync: false          # never auto-sync — set manually in dashboard
+      - key: MONGODB_URI
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+      - key: HEALTH_TOKEN
+        sync: false
+
+      # ── Non-secret config ────────────────────────────────────────────────
+      - key: FLASK_ENV
+        value: production
+      - key: FLASK_DEBUG
+        value: "False"
+      - key: DATABASE_NAME
+        value: plant_care_db
+      - key: LOG_LEVEL
+        value: INFO
+      - key: SESSION_TIMEOUT
+        value: "3600"
+      - key: RATE_LIMIT_STORAGE_URI
+        value: memory://
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: PYTHON_VERSION
+        value: "3.11.9"

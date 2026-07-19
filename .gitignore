@@ -1,0 +1,64 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+*.egg
+*.egg-info/
+dist/
+build/
+.Python
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+env/
+venv/
+.venv/
+ENV/
+
+# ── Secrets — NEVER commit these ─────────────────────────────────────────────
+.env
+.env.local
+.env.production
+.env.staging
+*.pem
+*.key
+*.crt
+docker/ssl/
+
+# ── Demo data scripts with hardcoded credentials ───────────────────────────────
+scripts/setup_demo_data.py
+
+# ── Application runtime data ──────────────────────────────────────────────────
+uploads/*
+!uploads/.gitkeep
+logs/
+*.log
+app.log
+
+# ── Temporary reports & dummy files ──────────────────────────────────────────
+docs/reports/
+dummy_qr.*
+
+# ── IDE / editor ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Testing / coverage ────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.cover
+
+# ── Deployment artifacts ──────────────────────────────────────────────────────
+*.bak
+*.backup
+DEPLOYMENT_SUMMARY.txt

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">Plant Details — FloraNest Care</title>
+  <meta name="description" id="pageDesc" content="Full plant details, care info, and ordering.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body style="background:var(--gray-50);" data-plant-id="{{ plant_id }}">
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="container">
+    <a href="/" class="nav-brand">🌱 FloraNest<span style="color:var(--orange-500)"> Care</span></a>
+    <div class="nav-buttons">
+      <a href="/plants" class="btn btn-secondary btn-sm"><i class="fas fa-seedling"></i> All Plants</a>
+      <a href="/nurseries" class="btn btn-secondary btn-sm"><i class="fas fa-store"></i> Nurseries</a>
+      {% if "user_id" in session %}
+      <a href="/dashboard" class="btn btn-secondary btn-sm"><i class="fas fa-user"></i> Dashboard</a>
+      <button class="btn btn-danger btn-sm" data-action="logout"><i class="fas fa-sign-out-alt"></i> Sign Out</button>
+      {% else %}
+      <a href="/login" class="btn btn-outline btn-sm">Sign In</a>
+      <a href="/register" class="btn btn-cta btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- Loading -->
+<div id="pageLoader" style="text-align:center;padding:80px 20px;">
+  <div class="spinner" style="margin:0 auto 16px;"></div>
+  <p style="color:var(--gray-500);">Loading plant details…</p>
+</div>
+
+<!-- Breadcrumb -->
+<div id="breadcrumbWrap" style="display:none;background:var(--white);border-bottom:1px solid var(--gray-200);">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a><span class="sep">›</span>
+      <a href="/plants">Plants</a><span class="sep">›</span>
+      <span id="bcCategory" style="color:var(--gray-500);"></span>
+      <span class="sep" id="bcCatSep" style="display:none;">›</span>
+      <span id="bcName" style="color:var(--gray-700);font-weight:600;"></span>
+    </nav>
+  </div>
+</div>
+
+<!-- Body -->
+<div id="mainBody" class="detail-body" style="display:none;">
+
+  <!-- LEFT — Plant main -->
+  <div class="detail-main">
+
+    <!-- Image carousel -->
+    <div class="plant-detail-carousel">
+      <div class="img-carousel" id="plantCarousel">
+        <img id="carouselMain" class="img-carousel-main" src="" alt="Plant image">
+        <button class="img-carousel-btn prev" id="carouselPrev" aria-label="Previous image"><i class="fas fa-chevron-left"></i></button>
+        <button class="img-carousel-btn next" id="carouselNext" aria-label="Next image"><i class="fas fa-chevron-right"></i></button>
+        <div class="img-carousel-dots" id="carouselDots"></div>
+      </div>
+      <div class="img-carousel-thumbs" id="carouselThumbs"></div>
+    </div>
+
+    <!-- Plant info -->
+    <div style="background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div>
+          <h1 id="plantName" style="font-size:1.7rem;margin-bottom:4px;">—</h1>
+          <div id="plantSciName" style="font-style:italic;color:var(--gray-500);font-size:.9rem;margin-bottom:10px;"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="plantBadges"></div>
+        </div>
+        <div id="plantCategoryBig" style="background:var(--green-50);border:1px solid var(--green-200);color:var(--green-700);padding:6px 14px;border-radius:var(--r-pill);font-size:.82rem;font-weight:600;white-space:nowrap;"></div>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- Description -->
+      <h3 style="font-size:1rem;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><i class="fas fa-info-circle" style="color:var(--green-600)"></i> About This Plant</h3>
+      <p id="plantDesc" style="line-height:1.75;color:var(--gray-600);"></p>
+
+      <!-- Stock bar -->
+      <div id="stockBarWrap" class="stock-bar-wrap" style="margin-top:16px;">
+        <div class="stock-bar-label">
+          <span>Stock Level</span>
+          <span id="stockBarText">—</span>
+        </div>
+        <div class="stock-bar-track"><div id="stockBarFill" class="stock-bar-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Care guide -->
+    <div id="careSection" style="background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);">
+      <h2 style="font-size:1.1rem;margin-bottom:18px;display:flex;align-items:center;gap:8px;"><i class="fas fa-hand-holding-heart" style="color:var(--green-600)"></i> Care Guide</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;" id="careGrid"></div>
+      <div id="careInstructions" style="margin-top:18px;display:none;">
+        <h3 style="font-size:.95rem;margin-bottom:8px;">📋 Detailed Instructions</h3>
+        <p id="careInstructionsText" style="color:var(--gray-600);line-height:1.75;background:var(--green-50);padding:16px;border-radius:var(--r-md);margin:0;"></p>
+      </div>
+    </div>
+
+    <!-- Nursery info -->
+    <div style="background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);">
+      <h2 style="font-size:1.1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px;"><i class="fas fa-store" style="color:var(--green-600)"></i> Available At</h2>
+      <div id="nurseryCard" style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--green-50);border-radius:var(--r-lg);border:1px solid var(--green-100);">
+        <div id="nurseryLogoWrap"></div>
+        <div>
+          <div id="nurseryCardName" style="font-weight:700;font-size:1rem;color:var(--gray-900);margin-bottom:4px;"></div>
+          <div id="nurseryCardLocation" style="font-size:.85rem;color:var(--gray-600);display:flex;align-items:center;gap:4px;"><i class="fas fa-map-marker-alt" style="color:var(--green-600)"></i><span></span></div>
+          <div id="nurseryCardPhone" style="font-size:.85rem;color:var(--gray-600);display:flex;align-items:center;gap:4px;margin-top:3px;"></div>
+        </div>
+        <a id="nurseryCardLink" href="#" class="btn btn-outline btn-sm" style="margin-left:auto;white-space:nowrap;"><i class="fas fa-arrow-right"></i> View Nursery</a>
+      </div>
+    </div>
+
+    <!-- Related plants -->
+    <div id="relatedSection" style="background:var(--white);border-radius:var(--r-xl);padding:28px;margin-bottom:24px;box-shadow:var(--shadow-sm);display:none;">
+      <h2 style="font-size:1.1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px;"><i class="fas fa-leaf" style="color:var(--green-600)"></i> More from This Nursery</h2>
+      <div id="relatedGrid" class="related-plants-row"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT — Order panel -->
+  <div class="detail-sidebar">
+    <div class="order-panel">
+      <div class="order-panel-price" id="orderPrice">—</div>
+      <div class="order-panel-price-sub">per plant, inclusive of all taxes</div>
+
+      <!-- Stock -->
+      <div id="orderStockBadge" style="margin-bottom:16px;"></div>
+
+      <!-- Qty selector -->
+      <label style="font-size:.82rem;font-weight:600;color:var(--gray-700);display:block;margin-bottom:6px;">Quantity</label>
+      <div class="qty-selector">
+        <button class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">−</button>
+        <input class="qty-input" id="qtyInput" type="number" value="1" min="1" max="99" aria-label="Quantity">
+        <button class="qty-btn" id="qtyPlus" aria-label="Increase quantity">+</button>
+      </div>
+
+      {% if "user_id" in session %}
+      <button id="orderBtn" class="btn btn-success btn-block" style="width:100%;padding:14px;font-size:1rem;margin-bottom:12px;">
+        <i class="fas fa-shopping-cart"></i> Order Plant
+      </button>
+      <p id="orderMsg" style="font-size:.8rem;text-align:center;color:var(--gray-500);margin:0;">After ordering, upload your payment screenshot to your dashboard.</p>
+      {% else %}
+      <a href="/login" class="btn btn-outline btn-block" style="width:100%;padding:14px;font-size:1rem;margin-bottom:12px;">
+        <i class="fas fa-sign-in-alt"></i> Sign in to Order
+      </a>
+      <p style="font-size:.8rem;text-align:center;color:var(--gray-500);margin:0;">You must be logged in to place an order.</p>
+      {% endif %}
+
+      <hr class="section-divider" style="margin:16px 0;">
+
+      <!-- Care at a glance -->
+      <div style="font-size:.82rem;color:var(--gray-600);">
+        <div style="font-weight:700;color:var(--gray-800);margin-bottom:8px;">🌿 Quick Care</div>
+        <div id="quickCare" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="/static/js/core.js"></script>
+<!-- No inline script. Read plant_id from body dataset instead. -->
+<script src="/static/js/plant_detail.js"></script>
+</body>
+</html>

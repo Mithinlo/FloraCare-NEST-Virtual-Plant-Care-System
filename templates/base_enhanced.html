@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="Complete plant nursery marketplace with care management, payments, and real-time features">
+    <meta name="keywords" content="plants, nursery, garden, care, marketplace, PWA">
+    <meta name="author" content="FloraNest Care">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="FloraNest">
+    <meta name="msapplication-TileColor" content="#4CAF50">
+    <meta name="msapplication-config" content="/static/browserconfig.xml">
+    
+    <!-- Favicon and Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/images/icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/images/icons/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icons/apple-touch-icon.png">
+    <link rel="mask-icon" href="/static/images/icons/safari-pinned-tab.svg" color="#4CAF50">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/enhanced-styles.css">
+    
+    <!-- Socket.IO -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js" integrity="sha512-zoJXRvW2gC8Z0Xo3lBbao5+AS3g6YWr5ztKqaWd2+a9kOVWGd7qIUZuIdyQzqSVmhPx5wHoq0+5u1cqYI7tVw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <title>{% block title %}FloraNest Care — Virtual Plant Care Taker{% endblock %}</title>
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "FloraNest Care",
+        "description": "Complete plant nursery marketplace with care management and real-time features",
+        "url": "{{ request.url_root }}",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        }
+    }
+    </script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Enhanced Header -->
+    <header class="app-header" role="banner">
+        <div class="header-container">
+            <div class="header-left">
+                <div class="logo-container">
+                    <img src="/static/images/plant-logo.png" alt="FloraNest Care" class="logo-image">
+                    <h1 class="logo-text">FloraNest</h1>
+                </div>
+                
+                <!-- Mobile menu toggle -->
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation menu">
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                    <span class="hamburger-line"></span>
+                </button>
+            </div>
+            
+            <nav class="main-navigation" id="main-navigation" role="navigation" aria-label="Main navigation">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="/" class="nav-link">
+                            <i class="fas fa-home" aria-hidden="true"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/plants" class="nav-link">
+                            <i class="fas fa-seedling" aria-hidden="true"></i>
+                            <span>Plants</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/nurseries" class="nav-link">
+                            <i class="fas fa-store" aria-hidden="true"></i>
+                            <span>Nurseries</span>
+                        </a>
+                    </li>
+                    {% if session.user_id %}
+                    <li class="nav-item">
+                        <a href="/dashboard" class="nav-link">
+                            <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            
+            <div class="header-controls">
+                <!-- Search -->
+                <div class="search-container">
+                    <input type="search" id="global-search" class="search-input" placeholder="Search plants, nurseries..." aria-label="Search">
+                    <button class="search-button" aria-label="Search">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                    </button>
+                </div>
+                
+                <!-- Notifications -->
+                {% if session.user_id %}
+                <div class="notification-bell-container">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+                {% endif %}
+                
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle dark/light theme">
+                    <i class="fas fa-moon" aria-hidden="true"></i>
+                </button>
+                
+                <!-- PWA Install -->
+                <button id="pwa-install" class="pwa-install-button" title="Install app" aria-label="Install app">
+                    <i class="fas fa-download" aria-hidden="true"></i>
+                    <span>Install</span>
+                </button>
+                
+                <!-- User Menu -->
+                {% if session.user_id %}
+                <div class="user-menu-container">
+                    <button class="user-menu-toggle" id="user-menu-toggle" aria-label="User menu" aria-expanded="false">
+                        <i class="fas fa-user-circle" aria-hidden="true"></i>
+                        <span class="user-name">{{ session.get('name', 'User') }}</span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="user-menu-dropdown" id="user-menu-dropdown" role="menu">
+                        <a href="/profile" class="user-menu-item" role="menuitem">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            Profile
+                        </a>
+                        <a href="/settings" class="user-menu-item" role="menuitem">
+                            <i class="fas fa-cog" aria-hidden="true"></i>
+                            Settings
+                        </a>
+                        <div class="user-menu-divider"></div>
+                        <a href="/logout" class="user-menu-item" role="menuitem">
+                            <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="auth-buttons">
+                    <a href="/login" class="btn btn-outline">Login</a>
+                    <a href="/register" class="btn btn-primary">Sign Up</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main id="main-content" class="main-content" role="main">
+        <!-- Breadcrumb Navigation -->
+        {% block breadcrumb %}{% endblock %}
+        
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Enhanced Footer -->
+    <footer class="app-footer" role="contentinfo">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3 class="footer-title">FloraNest Care</h3>
+                <p class="footer-description">
+                    Your complete plant nursery marketplace with professional care management and real-time features.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <i class="fab fa-facebook" aria-hidden="true"></i>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Twitter">
+                        <i class="fab fa-twitter" aria-hidden="true"></i>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <i class="fab fa-instagram" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-subtitle">Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="/plants">Browse Plants</a></li>
+                    <li><a href="/nurseries">Find Nurseries</a></li>
+                    <li><a href="/care-guides">Care Guides</a></li>
+                    <li><a href="/support">Support</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-subtitle">Account</h4>
+                <ul class="footer-links">
+                    {% if session.user_id %}
+                    <li><a href="/dashboard">Dashboard</a></li>
+                    <li><a href="/orders">My Orders</a></li>
+                    <li><a href="/profile">Profile</a></li>
+                    {% else %}
+                    <li><a href="/login">Login</a></li>
+                    <li><a href="/register">Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-subtitle">Contact</h4>
+                <div class="contact-info">
+                    <p><i class="fas fa-envelope" aria-hidden="true"></i> support@plantcare.com</p>
+                    <p><i class="fas fa-phone" aria-hidden="true"></i> (555) 123-4567</p>
+                    <p><i class="fas fa-map-marker-alt" aria-hidden="true"></i> 123 Garden St, Plant City</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <div class="footer-container">
+                <p class="copyright">
+                    &copy; {{ current_year or 2024 }} FloraNest Care. All rights reserved.
+                </p>
+                <div class="footer-links-bottom">
+                    <a href="/privacy">Privacy Policy</a>
+                    <a href="/terms">Terms of Service</a>
+                    <a href="/accessibility">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Connection Status Indicator -->
+    <div id="connection-status" class="connection-status">
+        <span>Checking connection...</span>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notification-container" class="notification-container"></div>
+    
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Loading...</p>
+        </div>
+    </div>
+    
+    <!-- Scripts — core.js must be first; realtime.js depends on window.AppCore -->
+    <script src="/static/js/core.js"></script>
+    <script src="/static/js/pwa-manager.js"></script>
+    <script src="/static/js/realtime.js"></script>
+    <script src="/static/js/animations.js"></script>
+    
+    <!-- Enhanced Base JavaScript linked externally for full CSP compliance -->
+    <script src="/static/js/enhanced-base.js"></script>
+    
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
