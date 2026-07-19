@@ -84,33 +84,40 @@ def e2e_app():
     })
     return app
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(scope="session")
 def test_server(e2e_app):
     """
     Spins up a live test server on port 5001 for Playwright E2E tests.
     It uses a real local MongoDB (plant_care_e2e_test_db).
+    Only used when E2E tests are explicitly collected — NOT autouse,
+    so unit test runs in CI are unaffected.
     """
     from app.security import SecurityManager
-    with e2e_app.app_context():
-        from app.db import db_manager
-        # Seed test users
-        users_col = db_manager.get_collection('users')
-        users_col.delete_many({})
-        test_users = [
-            {"email": "admin@example.com", "password": SecurityManager.hash_password("admin123"), "role": "admin", "name": "Admin"},
-            {"email": "testcustomer@example.com", "password": SecurityManager.hash_password("password"), "role": "customer", "name": "Customer"},
-            {"email": "testcaretaker@example.com", "password": SecurityManager.hash_password("password"), "role": "caretaker", "name": "Caretaker"},
-            {"email": "testowner@example.com", "password": SecurityManager.hash_password("password"), "role": "owner", "name": "Owner"}
-        ]
-        users_col.insert_many(test_users)
+    try:
+        with e2e_app.app_context():
+            from app.db import db_manager
+            # Seed test users
+            users_col = db_manager.get_collection('users')
+            users_col.delete_many({})
+            test_users = [
+                {"email": "admin@example.com", "password": SecurityManager.hash_password("admin123"), "role": "admin", "name": "Admin"},
+                {"email": "testcustomer@example.com", "password": SecurityManager.hash_password("password"), "role": "customer", "name": "Customer"},
+                {"email": "testcaretaker@example.com", "password": SecurityManager.hash_password("password"), "role": "caretaker", "name": "Caretaker"},
+                {"email": "testowner@example.com", "password": SecurityManager.hash_password("password"), "role": "owner", "name": "Owner"}
+            ]
+            users_col.insert_many(test_users)
+    except Exception:
+        # Real MongoDB unavailable (e.g. CI environment); E2E tests will be skipped.
+        yield
+        return
 
     server = ServerThread(e2e_app)
     server.start()
-    
+
     import time
-    time.sleep(1) # wait for server to start
-    
+    time.sleep(1)  # wait for server to start
+
     yield
-    
+
     server.shutdown()
     server.join()
