@@ -1,9 +1,11 @@
+import os
 import pytest
 from app import create_app
 from app.db import db_manager
 
 @pytest.fixture
 def client():
+    os.environ.setdefault("TESTING", "true")
     app = create_app()
     app.config["TESTING"] = True
     with app.test_client() as client:

@@ -69,8 +69,13 @@ def create_app() -> Flask:
     # ── Database ──────────────────────────────────────────────────────
     from app.db import db_manager
     if not db_manager.connect():
-        raise RuntimeError("Cannot connect to MongoDB — check MONGODB_URI")
-    if not db_manager.init_collections():
+        if config.is_testing:
+            # In test mode the monkeypatch fixture replaces db_manager after
+            # create_app() returns, so a missing real MongoDB is acceptable.
+            logger.warning("MongoDB unavailable — running in test/mock mode")
+        else:
+            raise RuntimeError("Cannot connect to MongoDB — check MONGODB_URI")
+    if db_manager.is_ready and not db_manager.init_collections():
         raise RuntimeError("Failed to initialise MongoDB collections")
 
     # ── Blueprints ────────────────────────────────────────────────────
