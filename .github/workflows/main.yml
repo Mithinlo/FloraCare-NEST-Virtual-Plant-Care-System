@@ -22,7 +22,7 @@ jobs:
     - name: Run Pytest
       env:
         TESTING: "true"
-        SECRET_KEY: "ci-test-secret-key"
+        SECRET_KEY: "ci-test-secret-key-0123456789abcdef"
       run: |
         pytest tests/
 
