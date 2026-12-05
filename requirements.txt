@@ -35,8 +35,8 @@ requests==2.31.0
 urllib3==2.2.1
 
 # Production Server & Performance
-# gunicorn==22.0.0
-# gevent==24.2.1
+gunicorn==22.0.0
+gevent==24.2.1
 
 # Monitoring & Logging
 sentry-sdk==2.1.1
